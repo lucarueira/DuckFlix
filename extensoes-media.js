@@ -4,10 +4,12 @@
   // TVs (webOS/Tizen) só têm um decodificador de hardware e muitas vezes só disparam loadeddata depois de play().
   const isTV = /Web0S|webOS|SmartTV|Tizen|HbbTV/i.test(globalThis.navigator?.userAgent || '');
   function candidate(stream) {
-    if (!stream || stream.infoHash || Object.keys(stream.behaviorHints?.proxyHeaders?.request || {}).length) return null;
+    if (!stream || stream.infoHash || stream.externalUrl || stream.behaviorHints?.notWebReady ||
+      Object.keys(stream.behaviorHints?.proxyHeaders?.request || {}).length) return null;
     let url;
     try { url = new URL(stream.url); } catch { return null; }
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+    if (/\.(?:mkv|avi|torrent)(?:$|[?#])/i.test(url.href)) return null;
     // Tenta o endpoint TLS do próprio fornecedor; só entra na lista após decodificar imagem.
     const isHLS = /\.m3u8(?:$|[?#])/i.test(url.href) || /mpegurl/i.test(stream.mimeType || '');
     const httpURL = url.protocol === 'http:' && isHLS ? url.href : null;

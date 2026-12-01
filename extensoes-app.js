@@ -19,10 +19,15 @@
     if (!key) throw new Error('A pesquisa não carregou. Recarregue a página.');
     return api.requestJSON(api.tmdbURL(path, params, key), signal);
   }
-  const addonsReady = Promise.allSettled(api.FIXED_ADDONS.map(async (addon, priority) => {
-    const manifest = api.validateManifest(await api.requestJSON(addon.url));
-    if (!manifest.behaviorHints?.configurationRequired) addons.set(addon.url, { ...addon, priority, manifest });
-  }));
+  const fixedAddonReady = api.FIXED_ADDONS.map(async (addon, priority) => {
+    try {
+      const manifest = api.validateManifest(await api.requestJSON(addon.url));
+      if (manifest.behaviorHints?.configurationRequired) return null;
+      const ready = { ...addon, priority, manifest };
+      addons.set(addon.url, ready);
+      return ready;
+    } catch { return null; }
+  });
   const nuvioReady = api.requestJSON(api.NUVIO).then(api.validateManifest).catch(() => null);
 
   /* ========================
@@ -43,6 +48,60 @@
     } catch {}
     return null;
   };
+  const bestCineStorageKey = 'duckflix.extensoes.bestcine.manifest';
+  let bestCineVersion = 0;
+  function savedBestCine() {
+    try { return getStorage()?.getItem(bestCineStorageKey) || ''; } catch { return ''; }
+  }
+  function connectedBestCine() {
+    return [...addons.values()].find(addon => addon.name === 'BestCine');
+  }
+  function bestCineStatus(message, connected = false) {
+    $('bestcine-status').textContent = message;
+    $('bestcine-details').querySelector('summary').textContent = connected ? 'BestCine conectado · Gerenciar' : 'Conectar BestCine';
+    $('bestcine-disconnect').hidden = !connected && !savedBestCine();
+  }
+  async function connectBestCine(value, persist) {
+    const version = bestCineVersion;
+    const url = api.bestCineManifestURL(value);
+    const manifest = api.validateManifest(await api.requestJSON(url));
+    if (version !== bestCineVersion) return;
+    if (!manifest.resources.some(resource => (typeof resource === 'string' ? resource : resource?.name) === 'stream')) {
+      throw new Error('O link ainda não está configurado para fornecer vídeos. Entre no BestCine e copie o link pessoal após o login.');
+    }
+    if (persist) {
+      try { getStorage()?.setItem(bestCineStorageKey, url); } catch {}
+    }
+    for (const [key, addon] of addons) if (addon.name === 'BestCine') addons.delete(key);
+    addons.set(url, { name: 'BestCine', url, priority: api.FIXED_ADDONS.length, manifest });
+    bestCineStatus('BestCine conectado. Suas opções aparecerão ao abrir um filme ou série.', true);
+    $('bestcine-manifest').value = '';
+    $('bestcine-details').open = false;
+  }
+  const bestCineReady = (async () => {
+    const saved = savedBestCine();
+    if (!saved) return;
+    const version = bestCineVersion;
+    try { await connectBestCine(saved, false); }
+    catch { if (version === bestCineVersion) bestCineStatus('Seu link do BestCine está salvo, mas não pôde ser ativado. Confira o link após entrar no BestCine.'); }
+  })();
+  $('bestcine-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    bestCineVersion++;
+    const button = $('bestcine-form').querySelector('button');
+    button.disabled = true;
+    bestCineStatus('Conferindo seu link com o BestCine…');
+    try { await connectBestCine($('bestcine-manifest').value, true); }
+    catch (error) { bestCineStatus(error.message || 'Não foi possível conectar ao BestCine.', !!connectedBestCine()); }
+    finally { button.disabled = false; }
+  });
+  $('bestcine-disconnect').addEventListener('click', () => {
+    bestCineVersion++;
+    try { getStorage()?.removeItem(bestCineStorageKey); } catch {}
+    for (const [key, addon] of addons) if (addon.name === 'BestCine') addons.delete(key);
+    $('bestcine-manifest').value = '';
+    bestCineStatus('BestCine desconectado. Conecte sua conta para buscar opções do BestCine.');
+  });
   function getWatchlist() {
     try {
       const storage = getStorage();
@@ -202,8 +261,13 @@
         const key = `${item.type}:${item.tmdbId}`;
         let id = identityCache.get(key);
         if (!id) {
-          const data = await tmdb(`${item.type === 'series' ? 'tv' : 'movie'}/${item.tmdbId}/external_ids`, {}, signal);
-          id = /^tt\d+$/.test(data.imdb_id) ? data.imdb_id : item.id;
+          try {
+            const data = await tmdb(`${item.type === 'series' ? 'tv' : 'movie'}/${item.tmdbId}/external_ids`, {}, signal);
+            id = /^tt\d+$/.test(data.imdb_id) ? data.imdb_id : item.id;
+          } catch (error) {
+            if (signal.aborted || item.type === 'series') throw error;
+            id = item.id;
+          }
           identityCache.set(key, id);
         }
         resolved.id = id;
@@ -215,22 +279,32 @@
       }
       return resolved;
     },
-    async getStreams(id, type, signal, onBatch) {
-      await addonsReady;
+    async getStreams(id, type, signal, onBatch, selected) {
       if (signal.aborted) return;
-      const requests = [...addons.values()].filter(addon => api.supports(addon.manifest, 'stream', type, id)).map(async addon => {
-        const data = await api.requestJSON(api.resourceURL(addon.url, 'stream', type, id), signal);
-        if (!signal.aborted && Array.isArray(data.streams)) onBatch(data.streams.map(stream => ({ ...stream, priority: addon.priority })));
-      });
+      const ids = new Set([id]);
+      if (Number.isInteger(selected?.tmdbId) && selected.tmdbId > 0) {
+        const episode = type === 'series' && /^tt\d+:\d+:\d+$/.test(id) ? id.slice(id.indexOf(':')) : '';
+        ids.add(`tmdb:${selected.tmdbId}${episode}`);
+      }
+      const fetchAddon = addon => !addon ? Promise.resolve() : Promise.allSettled([...ids]
+        .filter(streamId => api.supports(addon.manifest, 'stream', type, streamId))
+        .map(async streamId => {
+          const data = await api.requestJSON(api.resourceURL(addon.url, 'stream', type, streamId), signal);
+          if (!signal.aborted && Array.isArray(data.streams)) onBatch(data.streams.map(stream => ({ ...stream, priority: addon.priority })));
+        }));
+      const requests = fixedAddonReady.map(ready => ready.then(fetchAddon));
+      requests.push(bestCineReady.then(() => fetchAddon(connectedBestCine())));
       requests.push(nuvioReady.then(async nuvioManifest => {
-        if (!nuvioManifest || !api.supports(nuvioManifest, 'stream', type, id) || signal.aborted) return;
-        const data = await api.requestJSON(api.resourceURL(api.NUVIO, 'stream', type, id), signal);
-        if (signal.aborted || !Array.isArray(data.streams)) return;
-        // O addon oferece muitos arquivos MKV para aplicativos nativos. O player web só recebe links que ele pode verificar.
-        const browserStreams = data.streams.filter(stream => stream?.url && !stream.behaviorHints?.notWebReady &&
-          !/\.mkv(?:$|[?#])/i.test(stream.url) && !/\.mkv\b/i.test(stream.title || '') &&
-          !stream.infoHash && !Object.keys(stream.behaviorHints?.proxyHeaders?.request || {}).length);
-        if (browserStreams.length) onBatch(browserStreams.map(stream => ({ ...stream, origin: 'Nuvio' })));
+        if (!nuvioManifest || signal.aborted) return;
+        await Promise.allSettled([...ids].filter(streamId => api.supports(nuvioManifest, 'stream', type, streamId)).map(async streamId => {
+          const data = await api.requestJSON(api.resourceURL(api.NUVIO, 'stream', type, streamId), signal);
+          if (signal.aborted || !Array.isArray(data.streams)) return;
+          // O addon oferece muitos arquivos MKV e links marcados para aplicativos nativos.
+          const browserStreams = data.streams.filter(stream => stream?.url && !stream.behaviorHints?.notWebReady &&
+            !/\.mkv(?:$|[?#])/i.test(stream.url) && !/\.mkv\b/i.test(stream.title || '') &&
+            !stream.infoHash && !Object.keys(stream.behaviorHints?.proxyHeaders?.request || {}).length);
+          if (browserStreams.length) onBatch(browserStreams.map(stream => ({ ...stream, origin: 'Nuvio' })));
+        }));
       }));
       await Promise.allSettled(requests);
     }

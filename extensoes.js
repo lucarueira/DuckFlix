@@ -3,12 +3,11 @@
   'use strict';
   const FENIX = 'https://fenixflix.fenixhub.online/manifest.json';
   const NUVIO = 'https://nuvio.lumusimc.co.uk/manifest.json';
+  const BESTCINE = 'https://bestcine.dpdns.org/';
   const FIXED_ADDONS = Object.freeze([
     { name: 'FenixFlix', url: FENIX },
-    { name: 'BestCine', url: 'https://bestcine.dpdns.org/manifest.json' },
-    { name: 'Zeus', url: 'https://398fe185fed6-zeus.baby-beamup.club/v1-p64f-q3j-a3-mb-c3/manifest.json' },
-    { name: 'FrostStream', url: 'https://froststream.cloutteam.com/manifest.json' },
-    { name: 'UnioFlix', url: 'https://bcf125302240-unioflix.baby-beamup.club/manifest.json' }
+    { name: 'TokyAddon', url: 'https://tokyaddon.onrender.com/manifest.json' },
+    { name: 'FrostStream', url: 'https://froststream.cloutteam.com/manifest.json' }
   ]);
   const CINEMETA = 'https://v3-cinemeta.strem.io/manifest.json';
   function tmdbURL(path, params = {}, key) {
@@ -39,6 +38,11 @@
       throw new Error('Use o link HTTPS ou stremio:// que termina em /manifest.json.');
     }
     return url;
+  }
+  function bestCineManifestURL(value) {
+    const url = new URL(manifestURL(value));
+    if (url.origin !== new URL(BESTCINE).origin) throw new Error('Use somente o link do manifesto fornecido pelo site oficial do BestCine.');
+    return url.href;
   }
   function resourceURL(manifest, resource, type, id, extra = {}) {
     const url = new URL(manifestURL(manifest));
@@ -84,7 +88,8 @@
       // Keep successful direct requests intact; retry only fixed addon network failures.
       const extension = globalThis.DuckFlixExtension;
       const fixedResource = FIXED_ADDONS.some(addon => url.startsWith(addon.url.slice(0, -'manifest.json'.length))) ||
-        url.startsWith(NUVIO.slice(0, -'manifest.json'.length));
+        url.startsWith(NUVIO.slice(0, -'manifest.json'.length)) ||
+        new URL(url).origin === new URL(BESTCINE).origin;
       if (error instanceof TypeError && fixedResource && extension?.connected && extension.fetchJSON) {
         return await extension.fetchJSON(url, { signal: controller.signal });
       }
@@ -95,7 +100,7 @@
       signal?.removeEventListener('abort', abort);
     }
   }
-  const api = { FENIX, NUVIO, FIXED_ADDONS, CINEMETA, manifestURL, resourceURL, validateManifest, supports, streamCompatibility, tmdbURL, tmdbItems, requestJSON };
+  const api = { FENIX, NUVIO, BESTCINE, FIXED_ADDONS, CINEMETA, manifestURL, bestCineManifestURL, resourceURL, validateManifest, supports, streamCompatibility, tmdbURL, tmdbItems, requestJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 

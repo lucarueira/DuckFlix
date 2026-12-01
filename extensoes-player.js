@@ -242,7 +242,7 @@
           }
           const score = source => source.priority * 10 + (/4K|2160/.test(source.quality) ? 2 : /CAM/.test(source.quality) ? 4 : 0);
           state.queue.sort((a, b) => score(a) - score(b)); pump(state); pumpNuvio(state);
-        });
+        }, item);
       } catch { /* O estado vazio oferece uma nova verificação. */ }
       finally { if (!controller.signal.aborted) { state.fetched = true; pump(state); pumpNuvio(state); updateScanStatus(state); } }
     }

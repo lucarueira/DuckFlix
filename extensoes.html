@@ -60,6 +60,22 @@
       <div class="queue-actions"><button id="queue-stop" type="button" class="secondary" hidden>Parar sequência</button><button id="queue-clear" type="button" class="text-button" disabled>Limpar lista</button></div>
     </section>
 
+    <section class="addon-account" aria-labelledby="bestcine-title">
+      <div class="section-heading"><h2 id="bestcine-title">BestCine</h2><span class="muted">FONTE OPCIONAL</span></div>
+      <p id="bestcine-status" role="status" aria-live="polite">Conecte sua conta para buscar opções do BestCine.</p>
+      <details id="bestcine-details">
+        <summary>Conectar BestCine</summary>
+        <p>Entre com Google no site oficial do BestCine. Depois copie o link pessoal do manifesto e cole aqui. Sua senha Google não passa pelo DuckFlix.</p>
+        <a class="secondary bestcine-login" href="https://bestcine.dpdns.org/" target="_blank" rel="noopener noreferrer">Entrar no site oficial do BestCine ↗</a>
+        <form id="bestcine-form" class="bestcine-form">
+          <label for="bestcine-manifest">Link do manifesto após o login</label>
+          <div class="bestcine-row"><input id="bestcine-manifest" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://bestcine.dpdns.org/.../manifest.json" required><button class="primary" type="submit">Conectar</button></div>
+        </form>
+        <button id="bestcine-disconnect" class="text-button" type="button" hidden>Desconectar BestCine</button>
+        <p class="muted">O link pessoal fica salvo somente neste navegador. Não compartilhe esse link.</p>
+      </details>
+    </section>
+
     <!-- CONTINUAR ASSISTINDO -->
     <section id="continuar-section" class="continuar-section" aria-labelledby="continuar-title" hidden>
       <div class="section-heading">

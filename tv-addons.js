@@ -8,9 +8,9 @@
     { base: 'https://fenixtv.fenixhub.online', type: 'tv', catalog: 'tv_embedtv', name: 'Fenix TV · Almofadinhas', paginated: true, country: 'BR' },
     { base: 'https://fenixtv.fenixhub.online', type: 'tv', catalog: 'tv_reidoscanais', name: 'Fenix TV · Rabicho', paginated: true, country: 'BR' },
     { base: 'https://dev.nebulawp.org/stremio/pluto-tv-addon', type: 'tv', catalog: 'pluto', name: 'Pluto TV', country: 'US' },
-    { base: 'https://tvvoo.hayd.uk/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_it', name: 'TvVoo · Itália', country: 'IT' },
-    { base: 'https://tvvoo.hayd.uk/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_uk', name: 'TvVoo · Reino Unido', country: 'GB' },
-    { base: 'https://tvvoo.hayd.uk/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_fr', name: 'TvVoo · França', country: 'FR' }
+    { base: 'https://tvvoo.stremio-italia.eu/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_it', name: 'TvVoo · Itália', country: 'IT' },
+    { base: 'https://tvvoo.stremio-italia.eu/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_uk', name: 'TvVoo · Reino Unido', country: 'GB' },
+    { base: 'https://tvvoo.stremio-italia.eu/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_fr', name: 'TvVoo · França', country: 'FR' }
   ]);
   const HTTP_SOURCE = { base: 'https://da5f663b4690-minhatv.baby-beamup.club', type: 'tv', catalog: 'minhatv_channels', name: 'Minha TV', country: 'BR' };
   const BESTCINE_TV = { base: 'https://bestcine.dpdns.org', type: 'tv', catalog: 'bestcine_tv_catalog', name: 'BestCine', country: 'BR' };

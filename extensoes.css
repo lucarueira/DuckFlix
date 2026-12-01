@@ -400,6 +400,23 @@ main {
 .section-heading h2 { font-size: 26px; letter-spacing: -.5px; margin: 0; }
 .section-heading > span { font-size: 10px; letter-spacing: 1.5px; }
 .muted { color: var(--muted); }
+.addon-account {
+  margin: 0 auto 36px;
+  padding: 20px 24px;
+  max-width: 1200px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.addon-account .section-heading h2 { font-size: 20px; }
+.addon-account p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.addon-account details { border-top: 1px solid var(--line); padding-top: 12px; }
+.addon-account summary { cursor: pointer; font-weight: 700; }
+.bestcine-login { display: inline-flex; align-items: center; text-decoration: none; margin: 4px 0 14px; }
+.bestcine-form label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.bestcine-row { display: flex; gap: 10px; }
+.bestcine-row input { flex: 1; min-width: 0; padding: 11px 12px; color: #fff; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+@media (max-width: 600px) { .bestcine-row { flex-direction: column; } }
 .catalog-status { min-height: 22px; color: var(--muted); font-size: 13px; margin: 12px 0 22px; }
 
 /* ========================
