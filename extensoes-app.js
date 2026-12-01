@@ -48,60 +48,8 @@
     } catch {}
     return null;
   };
-  const bestCineStorageKey = 'duckflix.extensoes.bestcine.manifest';
-  let bestCineVersion = 0;
-  function savedBestCine() {
-    try { return getStorage()?.getItem(bestCineStorageKey) || ''; } catch { return ''; }
-  }
-  function connectedBestCine() {
-    return [...addons.values()].find(addon => addon.name === 'BestCine');
-  }
-  function bestCineStatus(message, connected = false) {
-    $('bestcine-status').textContent = message;
-    $('bestcine-details').querySelector('summary').textContent = connected ? 'BestCine conectado · Gerenciar' : 'Conectar BestCine';
-    $('bestcine-disconnect').hidden = !connected && !savedBestCine();
-  }
-  async function connectBestCine(value, persist) {
-    const version = bestCineVersion;
-    const url = api.bestCineManifestURL(value);
-    const manifest = api.validateManifest(await api.requestJSON(url));
-    if (version !== bestCineVersion) return;
-    if (!manifest.resources.some(resource => (typeof resource === 'string' ? resource : resource?.name) === 'stream')) {
-      throw new Error('O link ainda não está configurado para fornecer vídeos. Entre no BestCine e copie o link pessoal após o login.');
-    }
-    if (persist) {
-      try { getStorage()?.setItem(bestCineStorageKey, url); } catch {}
-    }
-    for (const [key, addon] of addons) if (addon.name === 'BestCine') addons.delete(key);
-    addons.set(url, { name: 'BestCine', url, priority: api.FIXED_ADDONS.length, manifest });
-    bestCineStatus('BestCine conectado. Suas opções aparecerão ao abrir um filme ou série.', true);
-    $('bestcine-manifest').value = '';
-    $('bestcine-details').open = false;
-  }
-  const bestCineReady = (async () => {
-    const saved = savedBestCine();
-    if (!saved) return;
-    const version = bestCineVersion;
-    try { await connectBestCine(saved, false); }
-    catch { if (version === bestCineVersion) bestCineStatus('Seu link do BestCine está salvo, mas não pôde ser ativado. Confira o link após entrar no BestCine.'); }
-  })();
-  $('bestcine-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    bestCineVersion++;
-    const button = $('bestcine-form').querySelector('button');
-    button.disabled = true;
-    bestCineStatus('Conferindo seu link com o BestCine…');
-    try { await connectBestCine($('bestcine-manifest').value, true); }
-    catch (error) { bestCineStatus(error.message || 'Não foi possível conectar ao BestCine.', !!connectedBestCine()); }
-    finally { button.disabled = false; }
-  });
-  $('bestcine-disconnect').addEventListener('click', () => {
-    bestCineVersion++;
-    try { getStorage()?.removeItem(bestCineStorageKey); } catch {}
-    for (const [key, addon] of addons) if (addon.name === 'BestCine') addons.delete(key);
-    $('bestcine-manifest').value = '';
-    bestCineStatus('BestCine desconectado. Conecte sua conta para buscar opções do BestCine.');
-  });
+  // Apaga o link pessoal salvo por versões anteriores.
+  try { getStorage()?.removeItem('duckflix.extensoes.bestcine.manifest'); } catch {}
   function getWatchlist() {
     try {
       const storage = getStorage();
@@ -293,7 +241,6 @@
           if (!signal.aborted && Array.isArray(data.streams)) onBatch(data.streams.map(stream => ({ ...stream, priority: addon.priority })));
         }));
       const requests = fixedAddonReady.map(ready => ready.then(fetchAddon));
-      requests.push(bestCineReady.then(() => fetchAddon(connectedBestCine())));
       requests.push(nuvioReady.then(async nuvioManifest => {
         if (!nuvioManifest || signal.aborted) return;
         await Promise.allSettled([...ids].filter(streamId => api.supports(nuvioManifest, 'stream', type, streamId)).map(async streamId => {

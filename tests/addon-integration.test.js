@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const api = require('../extensoes');
 const media = require('../extensoes-media');
-const tv = require('../tv-addons');
 const { parsePlaylist } = require('../tv');
 function globals(t, values) {
   for (const [key, value] of Object.entries(values)) {
@@ -36,18 +35,4 @@ test('TV directory preserves all HTTPS entries and adds only HTTP HLS when expli
   const normal = parsePlaylist(list), extended = parsePlaylist(list, { allowHTTP: true });
   assert.equal(normal.channels.length, 1); assert.equal(extended.channels.length, 2);
   assert.deepEqual(extended.channels[0], normal.channels[0]);
-});
-test('BestCine TV is additive with extension and a failed new provider preserves old catalogs', async t => {
-  globals(t, { DuckFlixExtension: { connected: true } });
-  const calls = [];
-  const channels = await tv.load(new AbortController().signal, async url => {
-    calls.push(url);
-    if (url.includes('bestcine')) throw new Error('offline');
-    return { ok: true, json: async () => ({ metas: [{ id: 'old', name: 'Existing' }] }) };
-  });
-  assert.ok(calls.some(url => url.includes('bestcine_tv_catalog')));
-  assert.equal(channels.length, 4, 'old providers plus Pluto and deduplicated TvVoo remain available');
-  globalThis.DuckFlixExtension.connected = false; calls.length = 0;
-  await tv.load(new AbortController().signal, async url => { calls.push(url); return { ok: true, json: async () => ({ metas: [] }) }; });
-  assert.equal(calls.some(url => url.includes('bestcine')), false);
 });

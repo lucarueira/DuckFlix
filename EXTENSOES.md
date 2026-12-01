@@ -12,7 +12,7 @@ Catálogo e pesquisa usam o TMDB em português, com categorias de filmes, série
 
 ## Addons fixos
 
-`FIXED_ADDONS`, em `extensoes.js`, contém FenixFlix, BestCine, Zeus e FrostStream. Não há interface de instalação, seleção de provedor ou links de assinatura. Flix Streams foi removido porque a resposta pública consultada retornou somente assinatura. Falhas dos addons não bloqueiam a pesquisa.
+`FIXED_ADDONS`, em `extensoes.js`, contém FenixFlix, TokyAddon e FrostStream. A Nuvio é consultada separadamente. Não há interface de instalação ou links de assinatura. Falhas dos addons não bloqueiam a pesquisa.
 
 ## Reprodução
 

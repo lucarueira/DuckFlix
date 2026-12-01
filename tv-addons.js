@@ -13,7 +13,6 @@
     { base: 'https://tvvoo.stremio-italia.eu/cfg-it-uk-fr', type: 'tv', catalog: 'vavoo_tv_fr', name: 'TvVoo · França', country: 'FR' }
   ]);
   const HTTP_SOURCE = { base: 'https://da5f663b4690-minhatv.baby-beamup.club', type: 'tv', catalog: 'minhatv_channels', name: 'Minha TV', country: 'BR' };
-  const BESTCINE_TV = { base: 'https://bestcine.dpdns.org', type: 'tv', catalog: 'bestcine_tv_catalog', name: 'BestCine', country: 'BR' };
   const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function secure(value) {
     try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; } catch { return null; }
@@ -33,7 +32,7 @@
       try {
         response = await fetcher(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
       } catch (error) {
-        if (!controller.signal.aborted && error instanceof TypeError && extension?.connected && extension.fetchJSON && [BESTCINE_TV, ...SOURCES].some(source => new URL(source.base).origin === new URL(url).origin)) {
+        if (!controller.signal.aborted && error instanceof TypeError && extension?.connected && extension.fetchJSON && SOURCES.some(source => new URL(source.base).origin === new URL(url).origin)) {
           return await extension.fetchJSON(url, { signal: controller.signal });
         }
         throw error;
@@ -43,7 +42,7 @@
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
   }
   async function load(signal, fetcher = fetch, onStatus = () => {}) {
-    const sources = globalThis.DuckFlixExtension?.connected ? [...SOURCES, HTTP_SOURCE, BESTCINE_TV] : SOURCES;
+    const sources = globalThis.DuckFlixExtension?.connected ? [...SOURCES, HTTP_SOURCE] : SOURCES;
     const settled = await Promise.allSettled(sources.map(async source => {
       const entries = new Map();
       for (let page = 0; page < 12; page++) {

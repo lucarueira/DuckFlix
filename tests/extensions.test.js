@@ -69,7 +69,7 @@ test('simple anime category requests Japanese animation, without exposing addon 
   const call = app.calls.find(call => call.url.includes('/discover/tv'));
   assert.equal(new URL(call.url).searchParams.get('with_genres'), '16'); assert.equal(new URL(call.url).searchParams.get('with_original_language'), 'ja');
   assert.match(app.el('catalog-grid').textContent, /Anime/);
-  assert.doesNotMatch(app.document.body.textContent, /FenixFlix|Flix Streams|BestCine|Zeus|FrostStream/);
+  assert.doesNotMatch(app.document.body.textContent, /FenixFlix|Flix Streams|Zeus|FrostStream/);
 });
 
 test('catalog queue controls add movies, reorder the session, skip manually and stop on close', async t => {

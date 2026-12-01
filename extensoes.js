@@ -3,7 +3,6 @@
   'use strict';
   const FENIX = 'https://fenixflix.fenixhub.online/manifest.json';
   const NUVIO = 'https://nuvio.lumusimc.co.uk/manifest.json';
-  const BESTCINE = 'https://bestcine.dpdns.org/';
   const FIXED_ADDONS = Object.freeze([
     { name: 'FenixFlix', url: FENIX },
     { name: 'TokyAddon', url: 'https://tokyaddon.onrender.com/manifest.json' },
@@ -38,11 +37,6 @@
       throw new Error('Use o link HTTPS ou stremio:// que termina em /manifest.json.');
     }
     return url;
-  }
-  function bestCineManifestURL(value) {
-    const url = new URL(manifestURL(value));
-    if (url.origin !== new URL(BESTCINE).origin) throw new Error('Use somente o link do manifesto fornecido pelo site oficial do BestCine.');
-    return url.href;
   }
   function resourceURL(manifest, resource, type, id, extra = {}) {
     const url = new URL(manifestURL(manifest));
@@ -88,8 +82,7 @@
       // Keep successful direct requests intact; retry only fixed addon network failures.
       const extension = globalThis.DuckFlixExtension;
       const fixedResource = FIXED_ADDONS.some(addon => url.startsWith(addon.url.slice(0, -'manifest.json'.length))) ||
-        url.startsWith(NUVIO.slice(0, -'manifest.json'.length)) ||
-        new URL(url).origin === new URL(BESTCINE).origin;
+        url.startsWith(NUVIO.slice(0, -'manifest.json'.length));
       if (error instanceof TypeError && fixedResource && extension?.connected && extension.fetchJSON) {
         return await extension.fetchJSON(url, { signal: controller.signal });
       }
@@ -100,7 +93,7 @@
       signal?.removeEventListener('abort', abort);
     }
   }
-  const api = { FENIX, NUVIO, BESTCINE, FIXED_ADDONS, CINEMETA, manifestURL, bestCineManifestURL, resourceURL, validateManifest, supports, streamCompatibility, tmdbURL, tmdbItems, requestJSON };
+  const api = { FENIX, NUVIO, FIXED_ADDONS, CINEMETA, manifestURL, resourceURL, validateManifest, supports, streamCompatibility, tmdbURL, tmdbItems, requestJSON };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 

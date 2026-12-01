@@ -4,7 +4,6 @@
 
 - **FrostView TV**: manifesto e catálogo responderam HTTP 408 nesta verificação.
 - **Minha TV**: o manifesto não respondeu dentro de 12 segundos.
-- **BestCine**: o manifesto respondeu HTTP 403.
 - **USA TV**: o host publicado não resolveu no DNS.
 - **Watchio.live TV**: manifesto e catálogo responderam, mas os endpoints de stream
   testados retornaram listas vazias. Não foi incluído.
@@ -41,13 +40,12 @@ recuperação de erros HLS e o histórico local guarda somente canais que chegar
 
 ## Revisão após o teste bem-sucedido da extensão HTTP
 
-- **BestCine**: preservada a entrada existente nas Extensões, sem duplicar ou trocar FenixFlix, Zeus e FrostStream. Manifesto 12.6.0 disponível. Na amostra `tt0133093`, o endpoint HTTP respondeu `video/mp4`; isso não é suportado pela extensão HLS 0.1.0. O catálogo de TV retornou 908 entradas, e uma amostra de canal respondeu HTTPS HLS (HTTP 200). BestCine TV foi acrescentado ao DUCKTV quando a extensão está conectada; só canais que passam na prova de imagem aparecem.
 - **Mico-Leão Dublado**: manifesto disponível; seis fontes da amostra retornaram `infoHash`, sem vídeo HTTP. Não incluído porque depende de torrent.
 - **Skyflix**: o endereço anunciado `https://skyflix.onrender.com/manifest.json` retornou HTTP 404. Não incluído como fonte operacional.
 - **M3U/EPG TV Addon**: o manifesto configurado anunciado no catálogo respondeu HTTP 200. A configuração pública aponta para `https://iptv-org.github.io/iptv/index.m3u`, já utilizada pelo DUCKTV, com EPG desativado. Para não duplicar os canais nem criar dependência de mais um servidor, mantivemos a leitura direta dessa lista e liberamos suas entradas HTTP `.m3u8` somente com a extensão conectada. Não foi adicionada uma grade EPG; ela exigiria uma fonte XMLTV.
 - **Compatibilidade adicional nas Extensões**: fontes HLS identificadas por MIME também podem usar HTTP pela extensão mesmo sem `.m3u8` no caminho. Consultas de addons fixos que falhem na rede podem ser repetidas pela extensão, com permissão do usuário; consultas diretas bem-sucedidas e TMDB não mudam.
 
-Links avaliados: [BestCine](https://stremio-addons.net/addons/bestcine), [Mico-Leão](https://stremio-addons.net/addons/mico-leao-dublado), [Skyflix](https://stremio-addons.net/addons/skyflix), [M3U/EPG](https://stremio-addons.net/addons/m3uepg-tv-addon). Respostas HTTP e amostras de mídia não equivalem a garantia de reprodução de todo o catálogo. A extensão continua na versão 0.1.0, sem necessidade de reinstalação para essas mudanças do site.
+Links avaliados: [Mico-Leão](https://stremio-addons.net/addons/mico-leao-dublado), [Skyflix](https://stremio-addons.net/addons/skyflix), [M3U/EPG](https://stremio-addons.net/addons/m3uepg-tv-addon). Respostas HTTP e amostras de mídia não equivalem a garantia de reprodução de todo o catálogo. A extensão continua na versão 0.1.0, sem necessidade de reinstalação para essas mudanças do site.
 
 ## Verificações anteriores
 
